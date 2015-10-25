@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project name="rmi" default="dist" basedir=".">
+<description>
+Exercise using the rmi (remote method call).
+</description>
+<property environment="env"/>
+<property name="prjname" value="rmi"/>
+<property name="version" value="0.2"/>
+<property name="author"  value="grochmal"/>
+<property name="maincl"  value="ac.bbk.cbsd.grochmal.Main"/>
+<!-- <property name="depends" value=""/> -->
+<property name="src"   location="src"/>
+<property name="build" location="build"/>
+<property name="dist"  location="dist"/>
+<property name="debuglevel" value="source,lines,vars"/>
+<property name="source"     value="1.7"/>
+<path id="rmi.classpath">
+  <pathelement location="${build}"/>
+</path>
+<target name="init">
+  <tstamp/>  <!-- sets DSTAMP, TSTAMP, and TODAY -->
+  <echo>Starting build for ${ant.project.name}.</echo>
+  <mkdir dir="${build}"/>
+  <mkdir dir="${dist}"/>
+</target>
+<target name="clean" description="cleanup">
+  <delete dir="${build}"/>
+  <delete dir="${dist}"/>
+</target>
+<target name="build" depends="init" description="compile source">
+  <echo message="${ant.project.name}: ${ant.file} ${build.compiler}"/>
+  <javac debug="true" debuglevel="${debuglevel}"
+         destdir="${build}" source="${source}">
+    <src path="src"/>
+    <classpath refid="rmi.classpath"/>
+  </javac>
+</target>
+<target name="dist" depends="build" description="build distribution">
+  <mkdir dir="${dist}/lib"/>
+  <jar basedir="${build}"
+       jarfile="${dist}/lib/${ant.project.name}-${DSTAMP}${TSTAMP}.jar">
+    <manifest>
+      <attribute name="Main-Class"             value="${maincl}"/>
+      <!-- <attribute name="Class-Path"             value="${depends}"/> -->
+      <attribute name="Specification-Title"    value="${ant.project.name}"/>
+      <attribute name="Specification-Version"  value="${version}"/>
+      <attribute name="Specification-Vendor"   value="${author}"/>
+      <attribute name="Implementation-Title"   value="${ant.project.name}"/>
+      <attribute name="Implementation-Version" value="${version} ${TODAY}"/>
+      <attribute name="Implementation-Vendor"  value="${author}"/>
+    </manifest>
+  </jar>
+</target>
+<target name="run" depends="dist" description="runs the disribution jar">
+  <java fork="true"
+        jar="${dist}/lib/${ant.project.name}-${DSTAMP}${TSTAMP}.jar"/>
+</target>
+</project>
+
